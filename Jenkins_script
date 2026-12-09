@@ -1,0 +1,27 @@
+pipeline {
+    agent any
+
+    stages {
+        stage('Git Checkout') {
+            steps {
+                echo 'Cloning the git project repocitory'
+		git branch: 'main', 
+		url: 'https://github.com/sridharAnchulaGit/Tomcat_Project.git'
+            }
+        }
+	  stage('Build Artifact') {
+            steps {
+                echo 'Building the Artifact using maven'
+		sh 'mvn clean install'
+            }
+        }
+	  stage('Deploy') {
+            steps {
+                echo 'Deploy to tomcat'
+		deploy adapters: [tomcat9(alternativeDeploymentContext: '',
+		 credentialsId: 'tomcat', path: '', url: 'http://34.233.124.29:8090/')],
+		 contextPath: 'personal_details', war: '**/*.war'
+            }
+        }
+    }
+}
